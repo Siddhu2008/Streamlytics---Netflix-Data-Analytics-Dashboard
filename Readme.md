@@ -1,195 +1,202 @@
-# Netflix Catalog Exploratory Data Analysis Report
+# Streamlytics
 
-## Report scope
+<div align="center">
 
-This report consolidates the data-understanding, data-cleaning, and five analyses in the Streamlytics exploratory analysis into one reference document.
+**A modern Netflix catalog analytics dashboard built with Python and Streamlit**
 
-- **Source data:** `data/raw/netflix_titles.csv`
-- **Cleaned data:** `data/processed/netflix_cleaned.csv`
-- **Analysis source:** `notebooks/03_exploratory_analysis.ipynb`
-- **Final dataset:** 8,807 titles and 12 columns
-- **Content types:** Movie and TV Show
-- **Analysis period represented by release year:** 1925–2021
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Optional-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Plotly](https://img.shields.io/badge/Plotly-7.2-3F4F75?logo=plotly&logoColor=white)](https://plotly.com/python/)
 
-## Executive summary
+</div>
 
-The catalog is strongly movie-oriented: 6,131 titles (69.62%) are movies and 2,676 titles (30.38%) are TV shows. The United States is the largest production-country association, while International Movies and Dramas are the leading genre associations. The catalog peaks by original release year in 2018, when 1,147 titles were released. The typical movie is about 98–100 minutes long, and 67% of TV shows have a one-season record.
+## Overview
 
-## Data-cleaning methodology
+Streamlytics explores Netflix title data and presents it through a polished, dark, Netflix-inspired dashboard. It covers the overall catalog, content type, release trends, production countries, genres, runtimes, TV seasons, and maturity ratings.
 
-The cleaned dataset was created from the 8,807-row raw Netflix catalog with the following steps:
+The application uses PostgreSQL when it is available and automatically falls back to the processed CSV dataset.
 
-1. **Loaded and profiled the source:** Verified the original shape as 8,807 rows by 12 columns and identified missing values.
-2. **Replaced missing categorical metadata:** Missing values in `director`, `cast`, `country`, and `rating` were replaced with `"Unknown"`.
-3. **Parsed dates:** `date_added` was stripped of surrounding whitespace and converted to a datetime type with invalid values coerced to missing.
-4. **Cleaned text fields:** Leading and trailing whitespace was removed from object/text columns.
-5. **Removed duplicates:** The dataset was checked before and after duplicate removal; no duplicate rows were found.
-6. **Preserved unresolved fields:** `date_added` remained missing where source dates were unavailable, and `duration` was left unchanged until type-specific parsing during analysis.
-7. **Saved the cleaned dataset:** The final cleaned file has 8,807 rows and 12 columns.
+## Dashboard Screenshots
 
-### Missing-value profile before cleaning
+### Overview
 
-| Column | Missing count | Missing percentage |
-|---|---:|---:|
-| `director` | 2,634 | 29.91% |
-| `cast` | 825 | 9.37% |
-| `country` | 831 | 9.44% |
-| `date_added` | 10 | 0.11% |
-| `rating` | 4 | 0.05% |
-| `duration` | 3 | 0.03% |
-| Other columns | 0 | 0.00% |
+![Streamlytics overview](assets/dashboard/01-overview.png)
 
-No duplicates were present in the source or cleaned datasets.
+The overview combines headline KPIs with catalog mix and release-year trends.
 
-## Analysis 1: Netflix content distribution
+### Content Analysis
 
-### Key numerical findings
+![Content analysis](assets/dashboard/02-content-analysis.png)
 
-| Content type | Number of titles | Share |
-|---|---:|---:|
-| Movie | 6,131 | 69.62% |
-| TV Show | 2,676 | 30.38% |
+This page highlights the distribution of movies and TV shows and the changes in content releases over time.
 
-### Business insight
+### Country Analysis
 
-Movies form nearly 70% of the catalog, giving the platform a strong film-led core. For acquisition and merchandising decisions, a film-heavy catalog should be balanced by ensuring a sufficient number of serialized titles, because TV shows can support repeat viewing and ongoing subscriber engagement.
+![Country analysis](assets/dashboard/03-country-analysis.png)
 
-### Conclusion
+The country view identifies the leading countries associated with Netflix titles.
 
-The catalog contains considerably more movies than TV shows.
+### Genre Analysis
 
-![Netflix content distribution](screenshots/01_content_distribution.png)
+![Genre analysis](assets/dashboard/04-genre-analysis.png)
 
-## Analysis 2: Country-wise content distribution
+The genre view ranks the most frequent genre associations in the catalog.
 
-### Key numerical findings
+### Duration Analysis
 
-The country field was split on commas because many titles list multiple countries. `"Unknown"` values were excluded from the ranking, and each country association was counted separately.
+![Duration analysis](assets/dashboard/05-duration-analysis.png)
 
-| Country | Country-title associations |
+This page compares movie runtimes and TV show season counts, including summary duration metrics.
+
+### Ratings Analysis
+
+![Ratings analysis](assets/dashboard/06-ratings-analysis.png)
+
+The ratings view shows how Netflix titles are distributed across maturity ratings.
+
+## Features
+
+- Netflix-red and charcoal dashboard styling
+- Six navigable dashboard views
+- Live KPI cards for titles, movies, TV shows, and countries
+- Interactive Plotly visualizations
+- PostgreSQL integration with CSV fallback
+- Cached data loading for faster refreshes
+- Responsive wide-screen layout
+- Automatic split and aggregation of comma-separated country and genre fields
+
+## Key Findings
+
+| Metric | Value |
 |---|---:|
-| United States | 3,690 |
-| India | 1,046 |
-| United Kingdom | 806 |
-| Canada | 445 |
-| France | 393 |
-| Japan | 318 |
-| Spain | 232 |
-| South Korea | 231 |
-| Germany | 226 |
-| Mexico | 169 |
+| Total titles | 8,807 |
+| Movies | 6,131 |
+| TV Shows | 2,676 |
+| Country associations | 122 |
+| Peak release year | 2018 |
+| Average movie duration | 99.58 minutes |
+| Median movie duration | 98 minutes |
+| Most common TV season count | 1 season |
 
-### Business insight
+For the complete cleaned dataset analysis, methodology, business insights, and recommendations, see [EDA_Report.md](EDA_Report.md).
 
-The United States is the dominant contributor, but India, the United Kingdom, Canada, France, Japan, South Korea, and several other countries also have substantial representation. This mix supports an international-content strategy and suggests that regional localization and local-language promotion can complement the U.S. catalog.
+## Project Structure
 
-### Conclusion
+```text
+Streamlytics/
+|-- dashboard/
+|   `-- app.py
+|-- data/
+|   |-- processed/
+|   |   `-- netflix_cleaned.csv
+|   `-- raw/
+|       `-- netflix_titles.csv
+|-- notebooks/
+|   |-- 01_data_understanding.ipynb
+|   |-- 02_data_cleaning.ipynb
+|   `-- 03_exploratory_analysis.ipynb
+|-- screenshots/
+|-- sql/
+|-- assets/
+|   `-- dashboard/
+|-- EDA_Report.md
+|-- README.md
+|-- requirements.txt
+`-- test_setup.py
+```
 
-The United States has the highest number of country-title associations, followed by India and the United Kingdom.
+## Installation
 
-![Top 10 countries by Netflix content](screenshots/02_country_distribution.png)
+### 1. Create a virtual environment
 
-## Analysis 3: Genre analysis
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
 
-### Key numerical findings
+### 2. Install dependencies
 
-The `listed_in` field was split on commas and each genre association was counted. A title can contribute to multiple genre totals.
+```powershell
+pip install -r requirements.txt
+```
 
-| Genre | Genre-title associations |
-|---|---:|
-| International Movies | 2,752 |
-| Dramas | 2,427 |
-| Comedies | 1,674 |
-| International TV Shows | 1,351 |
-| Documentaries | 869 |
-| Action & Adventure | 859 |
-| TV Dramas | 763 |
-| Independent Movies | 756 |
-| Children & Family Movies | 641 |
-| Romantic Movies | 616 |
+Required for the dashboard:
 
-### Business insight
+- Streamlit
+- Pandas
+- Plotly
+- SQLAlchemy
+- psycopg2-binary
+- python-dotenv
 
-International Movies is the leading genre association, followed by Dramas and Comedies. The strong international and drama representation can guide acquisition toward globally appealing drama content, cross-border catalogs, and localized genre collections.
+## Run the Dashboard
 
-### Conclusion
+```powershell
+python -m streamlit run dashboard/app.py
+```
 
-International Movies has the highest number of genre associations in the catalog.
+Open:
 
-![Top 10 Netflix genres](screenshots/03_genre_distribution.png)
+```text
+http://localhost:8501
+```
 
-## Analysis 4: Netflix content release trends
+If port `8501` is already in use, Streamlit can select another port or a specific port can be used:
 
-### Key numerical findings
+```powershell
+python -m streamlit run dashboard/app.py --server.port 8502
+```
 
-- Earliest release year: 1925
-- Latest release year: 2021
-- Peak release year: 2018
-- Titles released in 2018: 1,147
-- 2017: 1,032 titles
-- 2019: 1,030 titles
-- 2020: 953 titles
-- 2016: 902 titles
-- 2021: 592 titles
+## PostgreSQL Setup
 
-### Business insight
+Create a `.env` file in the project root if you want to use live PostgreSQL data:
 
-Representation increases substantially across the recent period, with 2016–2020 showing the strongest cluster of titles. The concentration of newer and recent releases can support recommendation freshness, but the catalog also includes a long tail of older content that can support discovery collections and nostalgia-based campaigns.
+```dotenv
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=streamlytics
+```
 
-### Conclusion
+The dashboard loads the `netflix_titles` table from PostgreSQL. If the database is unavailable or the connection fails, it automatically loads `data/processed/netflix_cleaned.csv`.
 
-The catalog has broad historical coverage, but 2018 is the peak original-release year and the recent 2016–2020 period is strongly represented.
+## Data Cleaning
 
-![Movies and TV shows by release year](screenshots/04_release_trends.png)
+The source dataset was cleaned using the following process:
 
-## Analysis 5: Movie duration and TV show season distribution
+1. Loaded the raw CSV containing 8,807 records and 12 columns.
+2. Replaced missing `director`, `cast`, `country`, and `rating` values with `Unknown`.
+3. Converted `date_added` to datetime format.
+4. Removed leading and trailing whitespace.
+5. Checked for duplicate records and found none.
+6. Saved the final cleaned dataset as `netflix_cleaned.csv`.
 
-### Key numerical findings
+For missing-value counts and analysis methodology, see [EDA_Report.md](EDA_Report.md).
 
-**Movies**
+## Data Analysis
 
-| Measure | Value |
-|---|---:|
-| Average duration | 99.58 minutes |
-| Median duration | 98 minutes |
-| Maximum duration | 312 minutes |
-| Minimum duration | 3 minutes |
+The exploratory workflow is split across three notebooks:
 
-**TV shows**
+1. `01_data_understanding.ipynb`
+2. `02_data_cleaning.ipynb`
+3. `03_exploratory_analysis.ipynb`
 
-| Measure | Value |
-|---|---:|
-| Total TV shows | 2,676 |
-| TV shows with one season | 1,793 |
-| Share with one season | 67.00% |
-| Average season count | 1.76 |
-| Median season count | 1 |
-| Maximum season count | 17 |
+The dashboards cover all five analyses:
 
-Duration and season counts were extracted from the first numeric value in the `duration` field. The analysis includes 6,131 movies and 2,676 TV shows.
+- Catalog content distribution
+- Country-wise content distribution
+- Genre analysis
+- Original release-year trends
+- Movie duration and TV show season analysis
 
-### Business insight
+## Environment Check
 
-The average and median movie durations are close, at approximately 99.6 and 98 minutes, indicating a consistent feature-length catalog. Most TV shows are short-lived catalog entries or limited series with only one season. This supports a mix of long-form movie recommendations and a high-volume but shallow TV series catalog; retention strategies may benefit from promoting successful multi-season franchises.
+```powershell
+python test_setup.py
+```
 
-### Conclusion
+## License
 
-Movies cluster around feature length, while most TV shows have only one season.
-
-![Movie duration and TV show season distributions](screenshots/05_duration_and_seasons.png)
-
-## Combined business recommendations
-
-1. **Maintain a film-led core:** Continue investing in films, while preserving enough TV shows to support repeat viewing and retention.
-2. **Prioritize international and drama acquisition:** International Movies and Dramas have the strongest genre representation.
-3. **Strengthen regional merchandising:** The United States, India, and the United Kingdom are the largest country associations; develop market-specific collections around these and other top regions.
-4. **Refresh catalog recommendations around recent releases:** 2016–2020 is highly represented, with 2018 as the peak release year.
-5. **Develop series franchises:** Because 67% of TV shows have one season, multi-season successes should be promoted, extended, or used as anchors for franchise expansion.
-6. **Tune viewing experiences by duration:** Position approximately 90–100-minute movies for quick viewing sessions and surface very short or very long films in appropriate collections.
-
-## Scope and methodology notes
-
-- Country and genre rankings count associations rather than unique titles, because a title may belong to multiple countries or genres.
-- `"Unknown"` country values were excluded only from the country analysis.
-- Movie duration values were interpreted as minutes; TV show duration values were interpreted as season counts.
-- Release-year trends include every title in the cleaned dataset and compare original release year, not catalog-addition date.
+This project is for educational and portfolio use.
