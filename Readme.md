@@ -13,7 +13,7 @@
 
 ## Overview
 
-Streamlytics explores Netflix title data and presents it through a polished, dark, Netflix-inspired dashboard. It covers the overall catalog, content type, release trends, production countries, genres, runtimes, TV seasons, and maturity ratings.
+Streamlytics explores Netflix title data and presents it through a polished, dark, Netflix-inspired dashboard. It covers the overall catalog, content type, release trends, production countries, genres, runtimes, TV seasons, maturity ratings, and a machine-learning content-type predictor.
 
 The application uses PostgreSQL when it is available and automatically falls back to the processed CSV dataset.
 
@@ -55,12 +55,18 @@ This page compares movie runtimes and TV show season counts, including summary d
 
 The ratings view shows how Netflix titles are distributed across maturity ratings.
 
+### Prediction
+
+The **Prediction** view is available from the dashboard sidebar. It predicts whether a title is a Movie or TV Show from release year, maturity rating, and production country. The trained model is selected and saved by the ML notebook.
+
 ## Features
 
 - Netflix-red and charcoal dashboard styling
-- Six navigable dashboard views
+- Seven navigable dashboard views
 - Live KPI cards for titles, movies, TV shows, and countries
 - Interactive Plotly visualizations
+- Movie-vs-TV-Show prediction page in the sidebar
+- Reproducible model comparison notebook and saved classifier
 - PostgreSQL integration with CSV fallback
 - Cached data loading for faster refreshes
 - Responsive wide-screen layout
@@ -81,12 +87,32 @@ The ratings view shows how Netflix titles are distributed across maturity rating
 
 For the complete cleaned dataset analysis, methodology, business insights, and recommendations, see [EDA_Report.md](EDA_Report.md).
 
+## Machine Learning
+
+Open [notebooks/04_machine_learning_and_prediction.ipynb](notebooks/04_machine_learning_and_prediction.ipynb) to compare representative supervised classifiers and unsupervised clustering approaches. The notebook ranks classifiers by validation macro-F1, evaluates the selected model once on a held-out test set, and saves:
+
+- `models/content_type_classifier.joblib` — trained preprocessing and prediction pipeline used by the dashboard
+- `models/content_type_metrics.json` — selection and evaluation metrics
+
+With the current split, **Random Forest** was selected. Its held-out test results were:
+
+| Metric | Test result |
+|---|---:|
+| Accuracy | 0.702 |
+| Balanced accuracy | 0.744 |
+| Macro-F1 | 0.692 |
+| Weighted-F1 | 0.714 |
+
+Unsupervised K-Means and MiniBatch K-Means are compared separately; their clusters are exploratory and are not used as the content-type predictor. The prediction is a catalog-format classification, not a forecast of popularity, views, or title quality. Duration and genre are excluded from model inputs to avoid obvious target leakage.
+
 ## Project Structure
 
 ```text
 Streamlytics/
 |-- dashboard/
 |   `-- app.py
+|-- src/
+|   `-- content_type_model.py
 |-- data/
 |   |-- processed/
 |   |   `-- netflix_cleaned.csv
@@ -95,13 +121,17 @@ Streamlytics/
 |-- notebooks/
 |   |-- 01_data_understanding.ipynb
 |   |-- 02_data_cleaning.ipynb
-|   `-- 03_exploratory_analysis.ipynb
+|   |-- 03_exploratory_analysis.ipynb
+|   `-- 04_machine_learning_and_prediction.ipynb
 |-- screenshots/
 |-- sql/
+|-- models/
+|   |-- content_type_classifier.joblib
+|   `-- content_type_metrics.json
 |-- assets/
 |   `-- dashboard/
 |-- EDA_Report.md
-|-- README.md
+|-- Readme.md
 |-- requirements.txt
 `-- test_setup.py
 ```
@@ -129,6 +159,8 @@ Required for the dashboard:
 - SQLAlchemy
 - psycopg2-binary
 - python-dotenv
+- scikit-learn
+- joblib
 
 ## Run the Dashboard
 
@@ -162,6 +194,8 @@ DB_NAME=streamlytics
 
 The dashboard loads the `netflix_titles` table from PostgreSQL. If the database is unavailable or the connection fails, it automatically loads `data/processed/netflix_cleaned.csv`.
 
+The **Prediction** sidebar view requires the generated model artifact. To rebuild it, open the ML notebook, run all cells, and then refresh the Streamlit app.
+
 ## Data Cleaning
 
 The source dataset was cleaned using the following process:
@@ -182,6 +216,7 @@ The exploratory workflow is split across three notebooks:
 1. `01_data_understanding.ipynb`
 2. `02_data_cleaning.ipynb`
 3. `03_exploratory_analysis.ipynb`
+4. `04_machine_learning_and_prediction.ipynb`
 
 The dashboards cover all five analyses:
 

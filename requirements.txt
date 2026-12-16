@@ -118,6 +118,8 @@ uvicorn==0.56.0
 watchdog==7.1.1
 wcwidth==0.9.6
 webcolors==25.10.0
+scikit-learn==1.9.1
+joblib==1.6.0
 websocket-client==1.9.2
 websockets==17.4
 widgetsnbextension==4.0.16

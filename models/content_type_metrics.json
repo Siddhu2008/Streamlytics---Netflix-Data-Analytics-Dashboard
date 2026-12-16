@@ -1,0 +1,28 @@
+{
+  "selected_model": "Random forest",
+  "feature_columns": [
+    "release_year",
+    "rating",
+    "country"
+  ],
+  "target_classes": [
+    "Movie",
+    "TV Show"
+  ],
+  "selection_metric": "validation_macro_f1",
+  "validation_metrics": {
+    "model": "Random forest",
+    "accuracy": 0.7116912599318955,
+    "balanced_accuracy": 0.7566224131496164,
+    "macro_f1": 0.7017301130304969,
+    "weighted_f1": 0.7231372982968568,
+    "fit_seconds": 0.7318803000016487
+  },
+  "test_metrics": {
+    "accuracy": 0.7020431328036323,
+    "balanced_accuracy": 0.7444241330195218,
+    "macro_f1": 0.6915491365676576,
+    "weighted_f1": 0.7138932762454866
+  },
+  "random_state": 42
+}

@@ -1,12 +1,15 @@
 import os
 from pathlib import Path
 
+import joblib
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+
+from src.content_type_model import prediction_frame
 
 
 st.set_page_config(
@@ -264,6 +267,18 @@ def load_data():
         return pd.DataFrame(), "No data source"
 
 
+@st.cache_resource
+def load_prediction_artifact():
+    artifact_path = (
+        Path(__file__).resolve().parent.parent
+        / "models"
+        / "content_type_classifier.joblib"
+    )
+    if not artifact_path.exists():
+        return None
+    return joblib.load(artifact_path)
+
+
 df, source_status = load_data()
 
 
@@ -332,6 +347,7 @@ with st.sidebar:
             "Genre Analysis",
             "Duration Analysis",
             "Ratings Analysis",
+            "Prediction",
         ],
         label_visibility="collapsed",
     )
@@ -363,14 +379,6 @@ country_count = country_series[
 ].nunique()
 
 
-st.markdown('<div class="eyebrow">Netflix analytics</div>', unsafe_allow_html=True)
-st.title("Content Intelligence")
-st.markdown(
-    '<p class="page-subtitle">A cinematic view of Netflix catalog performance, content mix, and audience-facing formats.</p>',
-    unsafe_allow_html=True,
-)
-
-
 def kpi_row():
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total Titles", f"{total_titles:,}")
@@ -379,8 +387,18 @@ def kpi_row():
     c4.metric("Countries", f"{country_count:,}")
 
 
-kpi_row()
-st.write("")
+if section != "Prediction":
+    st.markdown(
+        '<div class="eyebrow">Netflix analytics</div>',
+        unsafe_allow_html=True,
+    )
+    st.title("Content Intelligence")
+    st.markdown(
+        '<p class="page-subtitle">A cinematic view of Netflix catalog performance, content mix, and audience-facing formats.</p>',
+        unsafe_allow_html=True,
+    )
+    kpi_row()
+    st.write("")
 
 
 if section in ("Overview", "Content Analysis"):
@@ -574,6 +592,117 @@ if section in ("Overview", "Ratings Analysis"):
     st.markdown('<div class="section-title">Content Ratings</div>', unsafe_allow_html=True)
     st.markdown('<div class="section-note">Titles grouped by maturity rating</div>', unsafe_allow_html=True)
     panel_chart(ratings)
+
+
+if section == "Prediction":
+    st.markdown(
+        '<div class="eyebrow">Machine learning</div>',
+        unsafe_allow_html=True,
+    )
+    st.title("Content Type Prediction")
+    st.markdown(
+        '<p class="page-subtitle">Estimate whether a catalog entry is a Movie or TV Show using release year, maturity rating, and country metadata.</p>',
+        unsafe_allow_html=True,
+    )
+    st.info(
+        "This model predicts catalog format only. It does not estimate popularity, "
+        "viewership, quality, or commercial performance."
+    )
+
+    artifact = load_prediction_artifact()
+    if artifact is None:
+        st.warning(
+            "The trained prediction model is not available yet. Run all cells in "
+            "`notebooks/04_machine_learning_and_prediction.ipynb` to compare models "
+            "and create `models/content_type_classifier.joblib`."
+        )
+    else:
+        left, right = st.columns([1.1, 0.9])
+        with left:
+            with st.form("content_type_prediction"):
+                release_year = st.number_input(
+                    "Release year",
+                    min_value=1925,
+                    max_value=2035,
+                    value=2020,
+                    step=1,
+                )
+                known_ratings = sorted(
+                    rating
+                    for rating in df["rating"].dropna().astype(str).unique()
+                    if rating and rating != "Unknown"
+                )
+                rating_options = ["Unknown", *known_ratings]
+                rating = st.selectbox("Maturity rating", rating_options)
+
+                known_countries = sorted(
+                    country
+                    for country in country_series.unique()
+                    if country and country != "Unknown"
+                )
+                country_selection = st.multiselect(
+                    "Production country or countries",
+                    known_countries,
+                    default=["United States"]
+                    if "United States" in known_countries
+                    else [],
+                    help="Select one or more countries, or leave empty if unknown.",
+                )
+                submitted = st.form_submit_button(
+                    "Predict content type",
+                    type="primary",
+                    use_container_width=True,
+                )
+
+        with right:
+            st.markdown('<div class="panel">', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="section-title">Model details</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                f"**Selected model:** {artifact['selected_model']}  \n"
+                f"**Selection metric:** validation macro-F1  \n"
+                f"**Inputs:** release year, rating, and country",
+            )
+            test_metrics = artifact.get("test_metrics", {})
+            if test_metrics:
+                st.metric(
+                    "Held-out test macro-F1",
+                    f"{test_metrics.get('macro_f1', 0):.3f}",
+                )
+                st.metric(
+                    "Held-out test balanced accuracy",
+                    f"{test_metrics.get('balanced_accuracy', 0):.3f}",
+                )
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        if submitted:
+            country_input = ", ".join(country_selection) or "Unknown"
+            sample = prediction_frame(
+                int(release_year),
+                rating,
+                country_input,
+            )
+            model = artifact["model"]
+            prediction = model.predict(sample)[0]
+            st.success(f"Predicted catalog type: **{prediction}**")
+            if hasattr(model, "predict_proba"):
+                probabilities = model.predict_proba(sample)[0]
+                probability_by_class = dict(
+                    zip(model.classes_, probabilities, strict=True)
+                )
+                probability_columns = st.columns(len(probability_by_class))
+                for column, (label, probability) in zip(
+                    probability_columns,
+                    probability_by_class.items(),
+                    strict=True,
+                ):
+                    column.metric(label, f"{probability:.1%}")
+            else:
+                st.caption(
+                    "This selected model does not provide calibrated class probabilities."
+                )
 
 
 st.markdown("<br>", unsafe_allow_html=True)
